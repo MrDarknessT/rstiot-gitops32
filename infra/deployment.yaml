@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: alerts
-          image: alerts:local
+          image: ghcr.io/mrdarknesst/alerts:e52cc6aa7858136f052d800a2df801319548c2a7
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8112
