@@ -1,0 +1,12 @@
+FROM python:3.12-alpine
+
+ARG APP_VERSION=local
+ENV APP_VERSION=${APP_VERSION} PORT=8112 PYTHONUNBUFFERED=1
+
+WORKDIR /app
+COPY main.py ./main.py
+
+USER 10001:10001
+EXPOSE 8112
+
+CMD ["python", "main.py"]

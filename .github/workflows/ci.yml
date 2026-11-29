@@ -1,0 +1,53 @@
+name: gitops-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - app/**
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-push-bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test application
+        working-directory: app
+        run: python -m unittest discover -s tests -v
+      - name: Set image name
+        id: image
+        shell: bash
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "tag=ghcr.io/${owner}/alerts:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          push: true
+          tags: ${{ steps.image.outputs.tag }}
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+      - name: Update deployment image
+        env:
+          IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          sed -i -E "s#^([[:space:]]*image: ).*#\1${IMAGE}#" infra/deployment.yaml
+          grep -F "image: ${IMAGE}" infra/deployment.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add infra/deployment.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: deploy ${GITHUB_SHA}"
+            git push origin HEAD:main
+          fi

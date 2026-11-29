@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alerts
+  namespace: argocd
+  labels:
+    org.bstu.course: RSIOT
+    org.bstu.variant: "32"
+    org.bstu.slug: 230204-v32
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MrDarknessT/rstiot-gitops32.git
+    targetRevision: main
+    path: infra
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops32
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

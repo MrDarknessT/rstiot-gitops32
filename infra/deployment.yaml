@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerts
+  namespace: gitops32
+  labels:
+    app: alerts
+    org.bstu.course: RSIOT
+    org.bstu.variant: "32"
+    org.bstu.slug: 230204-v32
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: alerts
+  template:
+    metadata:
+      labels:
+        app: alerts
+        org.bstu.course: RSIOT
+        org.bstu.variant: "32"
+        org.bstu.slug: 230204-v32
+    spec:
+      containers:
+        - name: alerts
+          image: alerts:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8112
+          env:
+            - name: ALERT_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: alerts-settings
+                  key: ALERT_LEVEL
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8112
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8112
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
