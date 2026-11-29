@@ -28,6 +28,7 @@ class ResponseTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(payload["service"], "alerts")
         self.assertEqual(payload["version"], "test-sha")
+        self.assertEqual(payload["message"], "alerts are monitored")
 
     def test_unknown_path(self):
         status, payload = response_for("/missing", 2)

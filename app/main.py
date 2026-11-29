@@ -25,6 +25,7 @@ def response_for(path, uptime):
             "version": os.environ.get("APP_VERSION", "local"),
             "pod": socket.gethostname(),
             "alert_level": os.environ.get("ALERT_LEVEL", "normal"),
+            "message": "alerts are monitored",
         }
     return 404, {"error": "not_found"}
 
